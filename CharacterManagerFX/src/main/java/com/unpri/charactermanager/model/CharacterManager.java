@@ -1,176 +1,75 @@
-
 package com.unpri.charactermanager.model;
 
 import java.util.ArrayList;
+import java.util.List;
 
-/**
- * Mengelola kumpulan karakter.
- * Menerapkan Composition: CharacterManager memiliki ArrayList<Character>.
- */
 public class CharacterManager {
 
-    private final ArrayList<Character> characterList;
+    private List<Character> characters = new ArrayList<>();
 
-    // Maksimal jumlah karakter
-    private static final int MAX_CHARACTERS = 20;
-
-    // ===== CONSTRUCTOR =====
-    public CharacterManager() {
-        this.characterList = new ArrayList<>();
+    // Memeriksa apakah nama sudah digunakan
+    public boolean isNameTaken(String name) {
+        for (Character c : characters) {
+            if (c.getName().equalsIgnoreCase(name)) {
+                return true;
+            }
+        }
+        return false;
     }
 
-    // ===== MENAMBAHKAN KARAKTER =====
+    // Menambahkan karakter
     public boolean addCharacter(Character character) {
 
         if (character == null) {
-            System.out.println("Gagal: karakter tidak boleh kosong!");
-            return false;
-        }
-
-        if (characterList.size() >= MAX_CHARACTERS) {
             throw new IllegalArgumentException(
-                "Jumlah karakter maksimal adalah 20!"
+                "Karakter tidak boleh null!"
             );
         }
 
         if (isNameTaken(character.getName())) {
-            System.out.println(
-                "Gagal: karakter dengan nama '" +
-                character.getName() + "' sudah ada!"
+            throw new IllegalArgumentException(
+                "Nama karakter sudah digunakan!"
             );
-            return false;
         }
 
-        characterList.add(character);
+        if (characters.size() >= 20) {
+            throw new IllegalArgumentException(
+                "Maksimal hanya 20 karakter yang dapat ditambahkan!"
+            );
+        }
 
-        System.out.println(
-            "Karakter '" + character.getName() +
-            "' berhasil ditambahkan."
-        );
-
+        characters.add(character);
         return true;
     }
 
-    // ===== MEMERIKSA NAMA KARAKTER =====
-    public boolean isNameTaken(String name) {
-
-        if (name == null || name.trim().isEmpty()) {
-            return false;
-        }
-
-        for (Character character : characterList) {
-            if (character.getName().equalsIgnoreCase(name.trim())) {
-                return true;
-            }
-        }
-
-        return false;
+    // Mengambil semua karakter
+    public List<Character> getAllCharacters() {
+        return new ArrayList<>(characters);
     }
 
-    // ===== MENCARI KARAKTER BERDASARKAN NAMA =====
-    public Character findByName(String name) {
-
-        if (name == null) {
-            return null;
-        }
-
-        for (Character character : characterList) {
-            if (character.getName().equalsIgnoreCase(name.trim())) {
-                return character;
-            }
-        }
-
-        return null;
+    // Mengambil daftar karakter
+    public List<Character> getCharacters() {
+        return new ArrayList<>(characters);
     }
 
-    // ===== MENGHAPUS KARAKTER =====
-    public boolean removeCharacter(String name) {
-
-        Character target = findByName(name);
-
-        if (target == null) {
-            System.out.println(
-                "Gagal hapus: karakter '" + name +
-                "' tidak ditemukan."
-            );
-            return false;
-        }
-
-        characterList.remove(target);
-
-        System.out.println(
-            "Karakter '" + target.getName() + "' berhasil dihapus."
-        );
-
-        return true;
-    }
-
-    // ===== MENGHITUNG TOTAL KARAKTER =====
+    // Menghitung jumlah karakter
     public int getTotalCharacters() {
-        return characterList.size();
+        return characters.size();
     }
 
-    // ===== MENGEMBALIKAN SALINAN LIST =====
-    public ArrayList<Character> getAllCharacters() {
-        return new ArrayList<>(characterList);
-    }
-
-    // ===== MINI-CHALLENGE: RATA-RATA LEVEL =====
+    // Menghitung rata-rata level
     public double getAverageLevel() {
 
-        if (characterList.isEmpty()) {
+        if (characters.isEmpty()) {
             return 0;
         }
 
-        int totalLevel = 0;
+        int total = 0;
 
-        for (Character character : characterList) {
-            totalLevel += character.getLevel();
+        for (Character character : characters) {
+            total += character.getLevel();
         }
 
-        return (double) totalLevel / characterList.size();
-    }
-
-    // ===== MINI-CHALLENGE: MENCARI BERDASARKAN TIPE =====
-    public ArrayList<Character> findByType(CharacterType type) {
-
-        ArrayList<Character> hasil = new ArrayList<>();
-
-        if (type == null) {
-            return hasil;
-        }
-
-        for (Character character : characterList) {
-            if (character.getType() == type) {
-                hasil.add(character);
-            }
-        }
-
-        return hasil;
-    }
-
-    // ===== FITUR MANDIRI: MENCARI KARAKTER TERKUAT =====
-
-    /**
-     * Mencari karakter dengan attackPower tertinggi.
-     *
-     * @return karakter dengan attackPower tertinggi,
-     * atau null jika daftar karakter kosong.
-     */
-    public Character findStrongest() {
-
-        if (characterList.isEmpty()) {
-            return null;
-        }
-
-        Character strongest = characterList.get(0);
-
-        for (Character character : characterList) {
-            if (character.getAttackPower() > strongest.getAttackPower()) {
-                strongest = character;
-            }
-        }
-
-        return strongest;
+        return (double) total / characters.size();
     }
 }
